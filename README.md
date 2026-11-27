@@ -7,7 +7,15 @@ tracking land/plot buyers from first inquiry to final payment, interpreting What
 turning promises into dated commitments, matching M-Pesa payments automatically, and making sure every
 commitment is followed up — with staff confirming every AI proposal.
 
-## Quick start
+## Try it in your browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Edwin-Gichara-Mwangi/commitpay?quickstart=1)
+
+Click the button, then **Create codespace**. After 2–3 minutes the app opens in a new tab (if it doesn't, open the
+**Ports** tab and click the globe next to port 8000). Log in as **admin@demo.co.ke / demo-password**.
+Stop the codespace from https://github.com/codespaces when you're done so it doesn't use your free hours.
+
+## Quick start (on your own computer)
 
 ```bash
 pip install -r requirements.txt
