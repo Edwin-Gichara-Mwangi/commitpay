@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Projects{% endblock %}{% block content %}
+<h1>{{ T.projects }}</h1>
+<div class="card tablewrap"><table><tr><th>{{ T.project }}</th><th>Code</th><th>Location</th><th>{{ T["items"] }}</th><th>Available</th><th>Plans</th></tr>
+{% for p in rows %}<tr><td><a href="/projects/{{ p.id }}">{{ p.name }}</a></td><td>{{ p.code }}</td><td>{{ p.location or '-' }}</td><td>{{ p.plots|length }}</td><td>{{ p.plots|selectattr('status','equalto','available')|list|length }}</td><td>{{ p.plans|length }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% if user.role in ('admin','owner') %}<div class="card" style="max-width:560px"><h2 style="margin-top:0">New {{ T.project|lower }}</h2>
+<form method="post" action="/projects">{{ csrf_field(csrf) }}<div class="row"><div><label>Name</label><input name="name" required></div>
+<div style="max-width:140px"><label>Code (2-4 chars)</label><input name="code" maxlength="4" required placeholder="KTG"></div></div>
+<label>Location</label><input name="location"><p class="small muted">The code starts every account number here (e.g. KTG12AB).</p>
+<div class="actions"><button class="primary">Create</button></div></form></div>{% endif %}{% endblock %}

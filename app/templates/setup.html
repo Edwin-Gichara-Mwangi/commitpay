@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Set up{% endblock %}{% block content %}
+<div class="card" style="max-width:480px;margin:40px auto"><h1>Set up your business</h1>
+<p class="muted">Creates the business and its owner account. More businesses can be added later; each one's records are kept separate.</p>
+<form method="post" action="/setup">{{ csrf_field(csrf) }}
+<label>Business name</label><input name="business_name" required><label>M-Pesa Paybill number</label><input name="paybill" placeholder="e.g. 600999">
+<label>Your name</label><input name="name" required><label>Email</label><input name="email" type="email" required>
+<label>Password (10+ characters)</label><input name="password" type="password" minlength="10" required>
+<div class="actions"><button class="primary">Create</button></div></form></div>{% endblock %}

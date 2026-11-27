@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Inquiry{% endblock %}{% block content %}
+<h1>Inquiry · <a href="/customers/{{ inq.customer.id }}">{{ inq.customer.name }}</a> {{ badge(inq.stage) }}{% if inq.is_existing_client %} {{ badge('info','existing client') }}{% endif %}</h1>
+<div class="grid g2"><div class="card">
+<table><tr><td class="muted">Project</td><td>{{ inq.project.name if inq.project else '-' }}{% if inq.plot %} · plot {{ inq.plot.number }}{% endif %}</td></tr>
+<tr><td class="muted">Source</td><td>{{ inq.source or '-' }}</td></tr><tr><td class="muted">Quote</td><td>{{ inq.quoted_amount|kes }}</td></tr>
+<tr><td class="muted">Site visit</td><td>{{ inq.site_visit_date|fdate }}</td></tr><tr><td class="muted">Follow-ups sent</td><td>{{ inq.followup_attempts }} (next {{ inq.next_followup_at|fdt }})</td></tr>
+<tr><td class="muted">Consent</td><td>{{ 'yes' if inq.customer.consent_given else 'not recorded - no automated messages' }}</td></tr>
+<tr><td class="muted">Status</td><td>{{ inq.status }}{% if inq.converted_sale_id %} · <a href="/sales/{{ inq.converted_sale_id }}">linked sale</a>{% endif %}</td></tr></table>
+{% if inq.notes %}<h3>Notes</h3><pre style="white-space:pre-wrap;font:inherit">{{ inq.notes }}</pre>{% endif %}
+{% if inq.status == 'open' and user.role != 'viewer' %}<h3>Update</h3><form method="post" action="/inquiries/{{ inq.id }}/stage">{{ csrf_field(csrf) }}
+<div class="row"><div><label>Stage</label><select name="stage">{% for s,l in [('new','New'),('site_visit','Site visit done'),('quoted','Quoted'),('ready_to_pay','Ready to pay (P1)'),('lost','Lost / not interested')] %}<option value="{{ s }}" {{ 'selected' if inq.stage==s }}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>Quote (KES)</label><input name="quoted_amount"></div><div><label>Site visit date</label><input type="date" name="site_visit_date"></div></div>
+<label>Note</label><input name="notes"><div class="actions"><button>Save</button></div></form>{% endif %}</div>
+{% if inq.status == 'open' and user.role != 'viewer' %}<div class="card"><h2 style="margin-top:0">Create sale</h2>
+<p class="small muted">Generates the instalment schedule and the customer's M-Pesa account number. The inquiry is closed and linked to the client record when the first payment arrives.</p>
+<form method="post" action="/inquiries/{{ inq.id }}/sale">{{ csrf_field(csrf) }}
+<label>Plot</label><select name="plot_id" required>{% for p in projects %}{% for pl in p.plots if pl.status=='available' or pl.id == inq.plot_id %}<option value="{{ pl.id }}" data-p="{{ p.id }}" {{ 'selected' if pl.id == inq.plot_id }}>{{ p.name }} · {{ pl.number }} · {{ pl.price|kes }}</option>{% endfor %}{% endfor %}</select>
+<label>Payment plan</label><select name="plan_id" required>{% for p in projects %}{% for pl in p.plans if pl.active %}<option value="{{ pl.id }}">{{ p.name }} · {{ pl.name }} ({{ pl.months or 'cash' }}{{ ' months' if pl.months }}, min. deposit {{ pl.min_deposit|kes }})</option>{% endfor %}{% endfor %}</select>
+<div class="row"><div><label>Start / deposit date</label><input type="date" name="start_date" value="{{ today.isoformat() }}" required></div>
+<div><label>Agreed price (blank = plan price)</label><input name="price"></div><div><label>Deposit (blank = plan minimum)</label><input name="deposit"></div></div>
+<div class="actions"><button class="primary">Create sale</button></div></form></div>{% endif %}</div>{% endblock %}

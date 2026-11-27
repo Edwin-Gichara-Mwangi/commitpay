@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}{% block content %}
+<div class="card" style="max-width:380px;margin:60px auto"><h1>CommitPay</h1><p class="muted">Customer commitment &amp; payment follow-up</p>
+<form method="post" action="/login">{{ csrf_field(csrf) }}<input type="hidden" name="next" value="{{ next }}">
+<label>Email</label><input name="email" type="email" required autofocus><label>Password</label><input name="password" type="password" required>
+<div class="actions"><button class="primary">Log in</button><a class="btn" href="/signup">Create an account</a></div></form></div>{% endblock %}

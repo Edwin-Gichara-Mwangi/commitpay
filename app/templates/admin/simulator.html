@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Simulator{% endblock %}{% block content %}
+<h1>Admin</h1>{% include "admin/_nav.html" %}
+<p class="muted">Test the full flow without Safaricom or Meta. Simulated events go through exactly the same validation, posting and AI code as real callbacks. Disabled when MPESA_ENV=production.</p>
+<div class="grid g2"><div class="card"><h2 style="margin-top:0">Customer pays via M-Pesa Paybill</h2><form method="post" action="/simulator/payment">{{ csrf_field(csrf) }}
+<label>Account number typed by customer</label><input name="account_ref" list="refs" required><datalist id="refs">{% for s in sales %}<option value="{{ s.account_ref }}">{{ s.customer.name }}</option>{% endfor %}</datalist>
+<label>Amount</label><input name="amount" required><div class="actions"><button class="primary">Validate &amp; pay</button></div></form>
+<h3>Payment that skipped validation</h3><form method="post" action="/simulator/unmatched">{{ csrf_field(csrf) }}<div class="row"><input name="account_ref" placeholder="typo'd account no." required><input name="amount" placeholder="amount" required></div><div class="actions"><button>Send confirmation only</button></div></form></div>
+<div class="card"><h2 style="margin-top:0">M-Pesa prompts waiting on a phone</h2><table>{% for r in prs %}<tr><td>{{ r.account_ref }} · KES {{ '{:,.0f}'.format(r.amount) }} · {{ r.phone_masked }} <span class="small muted">{{ r.source }}</span></td>
+<td>{{ post_button('/simulator/stk/%d/approve'|format(r.id), 'Customer enters PIN', csrf, 'small primary') }} {{ post_button('/simulator/stk/%d/cancel'|format(r.id), 'Customer cancels', csrf, 'small') }}</td></tr>{% else %}<tr><td class="muted">None. Send one from an account page.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2 style="margin-top:0">Customer replies on WhatsApp</h2><form method="post" action="/simulator/whatsapp">{{ csrf_field(csrf) }}
+<label>From</label><select name="customer_id">{% for c in custs if c.phone %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+<label>Message</label><textarea name="text" required placeholder="I will send 50,000 on Friday and clear the rest at the end of next month"></textarea><div class="actions"><button class="primary">Receive</button></div></form></div></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ c.name }}{% endblock %}{% block content %}
+<h1>WhatsApp · <a href="/customers/{{ c.id }}">{{ c.name }}</a></h1>
+<div class="card"><div class="chat">{% for m in msgs %}<div class="bubble {{ m.direction }}"><div>{{ m.body }}</div><div class="small muted">{{ m.channel|upper }} · {{ m.at|fdt }}{% if m.fallback_of_id %} · SMS fallback{% endif %}{% if m.direction=='out' %} · {{ m.template or 'reply' }} · {{ badge(m.status) }}{% if m.error %} {{ m.error }}{% endif %}{% endif %}</div></div>{% else %}<p class="muted">No messages yet.</p>{% endfor %}</div></div>
+{% if user.role != 'viewer' %}<div class="card"><form method="post" action="/conversations/{{ c.id }}/reply">{{ csrf_field(csrf) }}
+<label>Reply {% if c.preferred_channel == 'sms' or c.last_inbound_channel == 'sms' %}(by SMS){% elif window %}(WhatsApp, 24-hour window open){% else %}(WhatsApp window closed: use SMS or a template){% endif %}</label><textarea name="text" required></textarea>
+<div class="actions">{% if window or c.preferred_channel == 'sms' or c.last_inbound_channel == 'sms' %}<button class="primary" name="channel" value="auto">Send</button>{% endif %}<button name="channel" value="sms">Send as SMS</button></div></form>
+{% if sale %}<form method="post" action="/conversations/{{ c.id }}/statement" style="margin-top:10px">{{ csrf_field(csrf) }}<button>Send account statement (template)</button></form>{% endif %}</div>{% endif %}
+{% endblock %}

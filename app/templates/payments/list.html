@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Payments{% endblock %}{% block content %}
+<div class="section-head"><h1>Payments</h1><a class="btn" href="/payments/unmatched">Unmatched queue</a></div>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Transaction</th><th>Account ref entered</th><th>Posted to</th><th>Status</th><th class="right">Amount</th></tr>
+{% for p in rows %}<tr><td class="nowrap">{{ p.trans_time|fdt }}</td><td>{{ p.trans_id }}<div class="small muted">{{ p.payer_name or '' }} {{ p.msisdn_masked or '' }}</div></td><td>{{ p.bill_ref or '-' }}</td>
+<td>{% if p.sale %}<a href="/sales/{{ p.sale.id }}">{{ p.sale.account_ref }}</a> · {{ p.sale.customer.name }}{% else %}-{% endif %}</td><td>{{ badge(p.status) }} <span class="small muted">{{ p.source }}</span></td><td class="right">{{ p.amount|kes }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No payments yet.</td></tr>{% endfor %}</table></div>{% endblock %}

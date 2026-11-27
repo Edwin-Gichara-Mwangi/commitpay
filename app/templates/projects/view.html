@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}{% block content %}
+<h1>{{ p.name }} <span class="muted small">{{ p.code }} · {{ p.location or '' }}</span></h1>
+<div class="grid g2">
+<div class="card"><h2 style="margin-top:0">Payment plans</h2><div class="tablewrap"><table><tr><th>Plan</th><th>Schedule</th><th>Price</th><th>Min. deposit</th><th></th></tr>
+{% for pl in p.plans %}<tr style="{{ 'opacity:.5' if not pl.active }}"><td>{{ pl.name }}</td><td>{% if pl.kind == 'milestones' %}{% for m in pl.milestones %}{{ m.label }} {{ m.pct|round|int }}%{{ ', ' if not loop.last }}{% endfor %}{% else %}{{ (pl.months ~ ' months') if pl.months else 'cash' }}{% endif %}</td><td>{% if pl.price %}{{ pl.price|kes }}{% else %}{{ T.item|lower }} price{% if pl.markup_pct|float %} +{{ pl.markup_pct|float }}%{% endif %}{% endif %}</td><td>{% if pl.kind == 'milestones' %}first milestone{% elif pl.min_deposit_pct is not none %}{{ pl.min_deposit_pct|float }}%{% else %}{{ pl.min_deposit|kes }}{% endif %}</td>
+<td>{% if user.role in ('admin','owner') %}{{ post_button('/plans/%d/toggle'|format(pl.id), 'Disable' if pl.active else 'Enable', csrf, 'small') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No plans yet.</td></tr>{% endfor %}</table></div>
+{% if user.role in ('admin','owner') %}<div class="actions">{{ post_button('/projects/%d/presets'|format(p.id), 'Add standard plans for ' ~ T.label|lower, csrf, 'small') }}</div>
+<h3>Add plan</h3><form method="post" action="/projects/{{ p.id }}/plans">{{ csrf_field(csrf) }}
+<div class="row"><div><label>Name</label><input name="name" required placeholder="12-month plan"></div><div><label>Type</label><select name="kind"><option value="monthly">Deposit + monthly instalments</option><option value="milestones">Milestones (e.g. on order / on delivery)</option></select></div></div>
+<div class="row"><div><label>Months (0 = cash)</label><input name="months" type="number" min="0" max="120" value="0"></div><div><label>Min. deposit (KES)</label><input name="min_deposit"></div><div><label>or min. deposit %</label><input name="min_deposit_pct"></div></div>
+<label>Milestones (label:percent:days after start)</label><input name="milestones" placeholder="Deposit:60:0, On delivery:40:30">
+<div class="row"><div><label>Fixed price (blank = item price)</label><input name="price"></div><div><label>Markup on item price %</label><input name="markup_pct" value="0"></div></div>
+<div class="actions"><button class="primary">Add plan</button></div></form>{% endif %}</div>
+<div class="card"><h2 style="margin-top:0">{{ T["items"] }}</h2>
+{% if user.role in ('admin','owner') %}<form method="post" action="/projects/{{ p.id }}/plots">{{ csrf_field(csrf) }}<div class="row">
+<div><label>{{ T.item }} number(s)</label><input name="numbers" placeholder="{{ T.item_hint }}" required></div><div><label>Cash price (KES)</label><input name="price" required></div><div><label>Description / size</label><input name="size" placeholder="{{ T.size_hint }}"></div></div>
+<div class="actions"><button class="primary">Add {{ T["items"]|lower }}</button></div></form>{% endif %}
+<div class="tablewrap" style="max-height:520px;overflow:auto;margin-top:10px"><table><tr><th>{{ T.item }}</th><th>Size</th><th>Price</th><th>Status</th></tr>
+{% for pl in p.plots %}<tr><td>{{ pl.number }}</td><td>{{ pl.size or '-' }}</td>
+{% if user.role in ('admin','owner') %}<td colspan="2"><form method="post" action="/plots/{{ pl.id }}" class="row" style="gap:6px">{{ csrf_field(csrf) }}<input name="price" value="{{ '%.0f'|format(pl.price) }}" style="max-width:120px"><select name="status" style="max-width:120px">{% for s in ('available','reserved','sold') %}<option {{ 'selected' if pl.status == s }}>{{ s }}</option>{% endfor %}</select><button class="small">Save</button></form></td>
+{% else %}<td>{{ pl.price|kes }}</td><td>{{ badge(pl.status) }}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="4" class="muted">No plots.</td></tr>{% endfor %}</table></div></div>
+</div>{% endblock %}

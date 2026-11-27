@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Create an account{% endblock %}{% block content %}
+<div class="card" style="max-width:560px;margin:30px auto"><h1>Start your {{ trial_days }}-day free trial</h1>
+<p class="muted">{{ platform }} follows up every customer promise and every instalment, matches M-Pesa payments automatically, and reads WhatsApp replies for you.</p>
+<form method="post" action="/signup">{{ csrf_field(csrf) }}
+<label>Business name</label><input name="business_name" required>
+<label>What do you sell on instalments or deposits?</label><select name="industry" required>{% for k, v in industries.items() %}<option value="{{ k }}">{{ v.label }}</option>{% endfor %}</select>
+<div class="row"><div><label>Your name</label><input name="name" required></div><div><label>Mobile number (M-Pesa)</label><input name="phone" placeholder="07XX XXX XXX"></div></div>
+<label>Email</label><input name="email" type="email" required><label>Password (10+ characters)</label><input name="password" type="password" minlength="10" required>
+<label>M-Pesa Paybill (you can add it later)</label><input name="paybill">
+<div style="position:absolute;left:-5000px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<label><input type="checkbox" name="agree" value="1" required> I accept the terms, and I will register with the Office of the Data Protection Commissioner and collect customers' consent before messaging them.</label>
+<div class="actions"><button class="primary">Create account</button><a class="btn" href="/login">I have an account</a></div></form></div>{% endblock %}

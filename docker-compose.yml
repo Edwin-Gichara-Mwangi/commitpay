@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: commitpay
+      POSTGRES_USER: commitpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://commitpay:${POSTGRES_PASSWORD}@db/commitpay
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes:
+  pgdata:

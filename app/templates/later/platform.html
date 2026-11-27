@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Platform{% endblock %}{% block content %}
+<div class="section-head"><h1>Platform</h1>{{ post_button('/platform/close-periods','Run billing now',csrf,'small') }}</div>
+<div class="grid g4"><div class="card stat"><div class="l">Businesses</div><div class="v">{{ rows|length }}</div></div>
+<div class="card stat"><div class="l">Paying</div><div class="v">{{ paying }}</div><div class="small muted">share of pilot firms that continue as paying customers</div></div>
+<div class="card stat"><div class="l">Monthly recurring revenue</div><div class="v">{{ mrr|kes }}</div></div></div>
+<div class="card tablewrap"><table><tr><th>Business</th><th>Industry</th><th>Plan</th><th>Standing</th><th>Messages this period</th><th>Users</th><th class="right">Unpaid</th><th>Since</th></tr>
+{% for r in rows %}<tr><td>{{ r.b.name }}</td><td>{{ r.b.industry }}</td><td>{{ r.u.plan.name }}</td><td>{{ badge('ok' if r.standing in ('active','trial') else 'p1', r.standing|replace('_',' ')) }}</td><td>{{ r.u.used }} / {{ r.u.included }}</td><td>{{ r.u.users }}</td><td class="right">{{ r.open|kes }}</td><td class="small">{{ r.b.created_at|fdate }}</td></tr>{% endfor %}</table></div>
+<h2>Invoices</h2><div class="card tablewrap"><table><tr><th>Invoice</th><th>Business</th><th class="right">Total</th><th>Due</th><th>Status</th></tr>
+{% for i in invoices %}<tr><td>{{ i.number }}</td><td>{{ i.business.name }}</td><td class="right">{{ i.total|kes }}</td><td>{{ i.due_date|fdate }}</td>
+<td>{% if i.status=='open' %}<form method="post" action="/platform/invoices/{{ i.id }}/paid" class="row" style="gap:4px">{{ csrf_field(csrf) }}<input name="ref" required placeholder="payment ref" style="max-width:140px"><button class="small">Mark paid</button></form>{% else %}{{ badge('ok', i.status) }} {{ i.paid_ref or '' }}{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}</table></div>{% endblock %}

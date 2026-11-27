@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}New inquiry{% endblock %}{% block content %}
+<h1>New inquiry</h1>
+<div class="card" style="max-width:720px"><form method="post" action="/inquiries" id="f">{{ csrf_field(csrf) }}
+{% if cust %}<input type="hidden" name="use_customer_id" value="{{ cust.id }}"><p>For existing customer <b>{{ cust.name }}</b>.</p>
+{% else %}<input type="hidden" name="use_customer_id" id="use_cid">
+<div class="row"><div><label>Full name</label><input name="name" id="name" required></div><div><label>Phone (WhatsApp)</label><input name="phone" id="phone" required placeholder="0712 345 678 or +44..."></div></div>
+<div class="row"><div><label>Email</label><input name="email" id="email" type="email"></div><div><label>ID / passport no.</label><input name="national_id" id="nid"></div></div>
+<div id="matches" class="matchbox"></div>
+<div class="row"><div><label>Country of residence</label><input name="country" placeholder="Kenya"></div><div><label>Customer time zone</label><input name="timezone" value="Africa/Nairobi" list="tzs"></div></div>
+<datalist id="tzs">{% for z in ['Africa/Nairobi','Europe/London','America/New_York','America/Chicago','Asia/Dubai','Asia/Riyadh','Asia/Qatar','Australia/Sydney','Europe/Berlin','America/Toronto'] %}<option>{{ z }}{% endfor %}</datalist>
+{% endif %}
+<div class="row"><div><label>{{ T.project }}</label><select name="project_id" id="proj"><option value="">-</option>{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+<div><label>{{ T.item }} (optional)</label><select name="plot_id" id="plot"><option value="">-</option>{% for p in projects %}{% for pl in p.plots if pl.status=='available' %}<option value="{{ pl.id }}" data-p="{{ p.id }}">{{ p.code }} {{ pl.number }} · {{ pl.price|kes }}</option>{% endfor %}{% endfor %}</select></div></div>
+<div class="row"><div><label>Source</label><select name="source"><option>walk-in</option><option>phone</option><option>whatsapp</option><option>facebook</option><option>website</option><option>referral</option><option>site visit</option><option>other</option></select></div>
+<div><label>Stage</label><select name="stage"><option value="new">New inquiry</option><option value="site_visit">Site visit done</option><option value="quoted">Quotation sent</option><option value="ready_to_pay">Ready to pay (Priority 1)</option></select></div></div>
+<label>Notes</label><textarea name="notes"></textarea>
+<div class="card" style="background:var(--bg);margin-top:12px"><label style="margin-top:0"><input type="checkbox" name="consent" value="1"> Customer agreed to be contacted</label>
+<p class="small muted" style="margin:4px 0">“{{ consent_wording }}”</p><label>How consent was obtained</label><input name="consent_source" placeholder="verbal at site visit / signed form / WhatsApp opt-in"></div>
+<div class="actions"><button class="primary">Save inquiry</button></div></form></div>
+{% endblock %}{% block scripts %}<script>
+const box=document.getElementById('matches');let t;
+function lookup(){clearTimeout(t);t=setTimeout(async()=>{const q=new URLSearchParams({phone:phone.value,email:email.value,national_id:nid.value,name:document.getElementById('name').value});
+if(!phone.value&&!email.value&&!nid.value&&document.getElementById('name').value.length<5){box.innerHTML='';return}
+const r=await fetch('/api/customers/lookup?'+q);const ms=await r.json();
+box.innerHTML=ms.map(m=>`<div class="flash ${m.is_client?'err':'warn'}"><b>${m.is_client?'Existing client':'Existing customer'}:</b> ${m.name} (${m.phone}) · matched on ${m.matched_on.join(', ')}${m.sales.length?' · accounts '+m.sales.join(', '):''}
+${m.strong?'<br><span class="small">Saving will link this inquiry to that record instead of creating a duplicate.</span>':' <button type="button" class="small" onclick="use_cid.value='+m.id+';this.textContent=\'Will use this record\'">Use this record</button>'}</div>`).join('')},300)}
+['phone','email','nid','name'].forEach(i=>{const e=document.getElementById(i);e&&e.addEventListener('input',lookup)});
+const proj=document.getElementById('proj'),plot=document.getElementById('plot');proj.addEventListener('change',()=>{[...plot.options].forEach(o=>{if(o.dataset.p)o.hidden=proj.value&&o.dataset.p!==proj.value})});
+</script>{% endblock %}

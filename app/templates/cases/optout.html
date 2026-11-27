@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Opt-out review{% endblock %}{% block content %}
+<h1>Opt-out review · <a href="/customers/{{ r.customer.id }}">{{ r.customer.name }}</a> {{ badge(r.decision or 'pending') }}</h1>
+<div class="grid g2"><div class="card"><p>Request: <b>“{{ r.request_text }}”</b></p><p class="small muted">{{ r.created_at|fdt }} · balance at the time {{ r.balance_at_request|kes }}</p>
+<p class="small">Automated messaging has been halted since the request and stays halted unless a decision below says otherwise. Payment reminders and follow-ups never resume from this review unless the customer opts back in.</p>
+<h3>Recent messages</h3>{% for m in msgs %}<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line)">{{ m.at|fdt }} · {{ 'customer' if m.direction=='in' else 'us' }}: {{ m.body[:140] }}</div>{% endfor %}</div>
+<div class="card">{% if r.status == 'pending' %}<form method="post" action="/optout-reviews/{{ r.id }}">{{ csrf_field(csrf) }}
+<label>Decision</label><select name="decision"><option value="uphold">Uphold - no automated messages at all</option><option value="essential_only">Essential only - payment receipts and requested statements, no reminders</option><option value="consent_restored">Customer opted back in - restore consent</option></select>
+<label>Legal basis / evidence (required except for uphold)</label><textarea name="basis" placeholder="e.g. contractual necessity to confirm payments received, per legal advice dated ...; or: customer wrote 'please continue reminders' on WhatsApp on ..."></textarea>
+<p class="small muted">Staff may still contact a buyer with an outstanding balance about the debt through appropriate channels; that is outside this review.</p>
+<div class="actions"><button class="primary">Record decision</button></div></form>
+{% else %}<p>{{ badge(r.decision) }} {{ r.decided_at|fdt }}</p><p>{{ r.basis }}</p>{% endif %}</div></div>{% endblock %}

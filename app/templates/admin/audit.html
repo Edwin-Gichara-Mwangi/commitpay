@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}{% block content %}
+<h1>Admin</h1>{% include "admin/_nav.html" %}
+<form class="row" style="max-width:420px;margin-bottom:10px"><select name="entity"><option value="">all records</option>{% for e in ['sale','payment','customer','inquiry','commitment','ai_proposal','user','business'] %}<option {{ 'selected' if e==entity }}>{{ e }}</option>{% endfor %}</select><button>Filter</button></form>
+<div class="card tablewrap"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Detail</th></tr>
+{% for a in rows %}<tr><td class="nowrap small">{{ a.at|fdt }}</td><td class="small">{{ a.actor }}</td><td>{{ a.action }}</td><td class="small">{{ a.entity }} {{ a.entity_id or '' }}</td><td class="small muted">{{ a.detail|tojson if a.detail else '' }}</td></tr>{% endfor %}</table></div>{% endblock %}

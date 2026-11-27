@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1>Dashboard</h1>
+<div class="grid g4">
+<div class="card stat"><div class="l">Collected this month</div><div class="v">{{ d.collected_month|kes }}</div><div class="small muted">due this month {{ d.due_month|kes }}</div></div>
+<div class="card stat"><div class="l">Arrears</div><div class="v">{{ d.arrears|kes }}</div><div class="small muted">{{ d.accounts_in_arrears }} account(s)</div></div>
+<div class="card stat"><div class="l">Outstanding balances</div><div class="v">{{ d.outstanding|kes }}</div><div class="small muted">of {{ d.contract_value|kes }} sold</div></div>
+<div class="card stat"><div class="l">Collected to date</div><div class="v">{{ d.total_collected|kes }}</div><div class="small muted">{{ d.accounts }} accounts</div></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2 style="margin-top:0">Accounts by status</h2><table>{% for k, v in d.by_status.items() %}<tr><td>{{ k }}</td><td class="right">{{ v }}</td></tr>{% else %}<tr><td class="muted">No accounts yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2 style="margin-top:0">Largest arrears</h2><table>{% for s in d.top_arrears %}<tr><td><a href="/sales/{{ s.sale.id }}">{{ s.sale.customer.name }}</a><div class="small muted">{{ s.sale.account_ref }}</div></td><td class="right">{{ s.arrears|kes }}</td><td class="right small">{{ s.days_overdue }} d</td></tr>{% else %}<tr><td class="muted">No arrears.</td></tr>{% endfor %}</table></div>
+</div>{% endblock %}

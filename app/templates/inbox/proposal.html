@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Review reply{% endblock %}{% block content %}
+<h1>Review reply · <a href="/customers/{{ p.customer.id }}">{{ p.customer.name }}</a> {{ badge('ok','client') if ctx.is_client else badge('info','prospect') }}</h1>
+<div class="grid g2"><div>
+<div class="card"><div class="small muted">{{ p.message.at|fdt }} · WhatsApp</div><p style="font-size:16px;margin:8px 0">“{{ p.message.body }}”</p>
+<h3>AI reading {{ badge(p.category, cats[p.category]) }} <span class="small muted">confidence {{ '%.0f'|format(p.confidence*100) }}% · {{ p.engine }}</span></h3>
+<p>{{ p.summary }}</p>{% if p.evidence %}<div class="evidence small">Supporting text: “{{ p.evidence }}”</div>{% endif %}
+{% if p.validation_notes %}<h3>Checks by the system</h3><ul>{% for n in p.validation_notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+<h3>Proposed actions</h3><ul>{% for a in p.proposed_actions %}<li>{% if a.type=='create_commitment' %}Record {{ 'tentative ' if a.tentative }}commitment: <b>{{ a.amount|kes if a.amount else 'amount missing' }}</b> by <b>{{ a.date or 'date missing' }}</b>, then check payment after that date{% elif a.type=='halt_messaging' %}Keep automated messaging halted{% elif a.type=='verify_payment' %}Mark payment claim as checked{% elif a.type=='verify_clearance' %}Compare total paid with total due{% elif a.type=='escalate_extension' %}Send extension request to the administrator{% if a.requested_date %} (asked for {{ a.requested_date }}){% endif %}{% elif a.type=='flag_dispute' %}Flag account as disputed (pauses reminders) and alert administrator{% elif a.type=='mark_ready_to_pay' %}Mark prospect ready to pay (Priority 1){% elif a.type=='open_hardship_case' %}Open a hardship case (Priority 1) and hold reminders{% elif a.type=='request_evidence' %}Send the customer a secure link to upload supporting documents (optional for them){% elif a.type=='open_complaint' %}Log a service complaint for follow-up{% elif a.type=='close_inquiry' %}Close the prospect's inquiry and stop follow-ups{% elif a.type=='escalate_withdrawal' %}Alert the administrator: buyer wants to withdraw (cancellation/refund is a staff decision){% else %}No automatic action - handle manually{% endif %}</li>{% endfor %}</ul>
+{% if p.auto_reason %}<p class="small muted">Autonomy: {{ p.auto_reason }}{% if p.auto_reverted %} · an automatic action was undone by staff{% endif %}</p>{% endif %}
+{% if p.status == 'pending' and user.role != 'viewer' %}<form method="post" action="/inbox/{{ p.id }}/decide">{{ csrf_field(csrf) }}<input type="hidden" name="action" value="confirm"><button class="primary" style="font-size:15px">Confirm</button></form>
+{% elif p.status == 'auto_applied' %}<div class="flash warn">Applied automatically. Check it:</div>
+{% if user.role != 'viewer' %}<div class="actions"><form class="inline" method="post" action="/inbox/{{ p.id }}/review-auto">{{ csrf_field(csrf) }}<input type="hidden" name="verdict" value="correct"><button class="primary">Correct</button></form>
+<form class="inline" method="post" action="/inbox/{{ p.id }}/review-auto">{{ csrf_field(csrf) }}<input type="hidden" name="verdict" value="wrong"><button class="danger">Wrong - undo and send to staff</button></form></div>{% endif %}
+{% else %}<p>{{ badge(p.status) }} final category: {{ p.final_category }}</p>{% endif %}</div>
+{% if p.status == 'pending' and user.role != 'viewer' %}<div class="card"><h2 style="margin-top:0">Correct</h2><form method="post" action="/inbox/{{ p.id }}/decide">{{ csrf_field(csrf) }}<input type="hidden" name="action" value="correct">
+<label>Category</label><select name="category">{% for k,l in cats.items() %}<option value="{{ k }}" {{ 'selected' if k==p.category }}>{{ l }}</option>{% endfor %}</select>
+<label>Commitments (for payment commitments)</label>{% set rows = p.proposed_actions|selectattr('type','equalto','create_commitment')|list %}
+{% for i in range(4) %}{% set r = rows[i] if i < rows|length else {} %}<div class="row"><input name="c{{ i }}_amount" placeholder="amount" value="{{ '%.0f'|format(r.amount) if r.amount else '' }}"><input type="date" name="c{{ i }}_date" value="{{ r.date or '' }}"></div>{% endfor %}
+<label>Note</label><input name="note"><div class="actions"><button>Apply correction</button></div></form>
+<form method="post" action="/inbox/{{ p.id }}/decide" style="margin-top:10px">{{ csrf_field(csrf) }}<input type="hidden" name="action" value="dismiss"><button class="small">Dismiss (no action)</button></form></div>{% endif %}
+</div><div>
+<div class="card"><h2 style="margin-top:0">Account facts</h2><table>
+<tr><td class="muted">Balance</td><td>{{ ctx.balance|kes }}</td></tr><tr><td class="muted">Arrears</td><td>{{ ctx.arrears|kes }}</td></tr>
+<tr><td class="muted">Next due</td><td>{% if ctx.next_due_date %}{{ ctx.next_due_amount|kes }} on {{ ctx.next_due_date|fdate }}{% else %}-{% endif %}</td></tr>
+<tr><td class="muted">Account</td><td>{% if sale %}<a href="/sales/{{ sale.id }}">{{ sale.account_ref }}</a> · {{ sale.plot.label }}{% else %}-{% endif %}</td></tr></table>
+<p class="small muted">The AI cannot approve extensions, change terms, impose penalties, settle disputes or make legal or financial decisions.</p></div>
+<div class="card"><a href="/conversations/{{ p.customer.id }}">Open conversation to reply</a></div></div></div>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Clients{% endblock %}{% block content %}
+<h1>Client section</h1>
+<div class="tabs"><a href="/clients" class="{{ 'on' if not status }}">All</a>
+{% for k,l in [('cleared','Fully paid'),('partial','Partially paid'),('below_min_deposit','Below min. deposit'),('overpaid','Overpaid'),('arrears','In arrears')] %}<a href="?status={{ k }}" class="{{ 'on' if status==k }}">{{ l }}{% if counts.get(k) %} ({{ counts[k] }}){% endif %}</a>{% endfor %}</div>
+<div class="card tablewrap"><table><tr><th>Client</th><th>Account</th><th>{{ T.item }}</th><th>Status</th><th class="right">Paid</th><th class="right">Balance</th><th class="right">Arrears</th><th>Next due</th></tr>
+{% for s in rows %}<tr><td><a href="/customers/{{ s.sale.customer.id }}">{{ s.sale.customer.name }}</a>{% if s.sale.customer.automation_halted %} {{ badge('warn','opted out') }}{% endif %}</td><td><a href="/sales/{{ s.sale.id }}">{{ s.sale.account_ref }}</a></td><td class="small">{{ s.sale.plot.label }}</td>
+<td>{{ badge(s.status, s.status_label) }}{% if s.sale.disputed %} {{ badge('dispute','disputed') }}{% endif %}</td><td class="right">{{ s.total_paid|kes }}</td><td class="right">{{ s.balance|kes }}</td><td class="right">{{ s.arrears|kes if s.arrears else '-' }}</td>
+<td class="small">{% if s.next_due and s.balance %}{{ s.next_due.outstanding|kes }} · {{ s.next_due.installment.due_date|fdate }}{% else %}-{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No clients.</td></tr>{% endfor %}</table></div>
+{% if awaiting %}<h2>Sales awaiting first payment</h2><div class="card tablewrap"><table><tr><th>Customer</th><th>Account</th><th>Property</th><th>Deposit due</th></tr>
+{% for s in awaiting %}<tr><td><a href="/customers/{{ s.customer.id }}">{{ s.customer.name }}</a></td><td><a href="/sales/{{ s.id }}">{{ s.account_ref }}</a></td><td>{{ s.plot.label }}</td><td>{{ s.installments[0].amount|kes }} · {{ s.installments[0].due_date|fdate }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

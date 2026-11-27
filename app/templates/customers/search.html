@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Search{% endblock %}{% block content %}
+<h1>Search “{{ q }}”</h1><div class="card tablewrap"><table><tr><th>Name</th><th>Type</th><th>Accounts</th></tr>
+{% for c in rows %}<tr><td><a href="/customers/{{ c.id }}">{{ c.name }}</a></td><td>{{ badge('ok','client') if c.is_client else badge('info','prospect') }}</td><td>{{ c.sales|map(attribute='account_ref')|join(', ') }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No match. Search by full phone number, email, ID number, account number or part of the name.</td></tr>{% endfor %}</table></div>{% endblock %}

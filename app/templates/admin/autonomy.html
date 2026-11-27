@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}AI autonomy{% endblock %}{% block content %}
+<h1>Admin</h1>{% include "admin/_nav.html" %}
+<div class="card"><h2 style="margin-top:0">When may the AI act without prior confirmation?</h2>
+<p>Only when you switch it on for a category <b>and</b> the engine's measured precision (how often staff agreed when it chose that category, over the last 180 days) meets your threshold, the reply's confidence meets the minimum, and the system's own checks found no issues. A hold-out share still goes to staff so the measurement stays current. Every automatic action appears in the Inbox for spot-checking and can be undone.</p>
+{% if not plan_ok %}<div class="flash warn">Your current plan does not include autonomy; every reply goes to staff. <a href="/billing">See plans</a>.</div>{% endif %}
+<p class="small muted">Engine being measured: <b>{{ engine }}</b>. Extensions, hardship, disputes, complaints, buyer withdrawals and unclear replies always need a staff decision.</p></div>
+<div class="card tablewrap"><table><tr><th>Category</th><th>Automatic action</th><th>Measured</th><th>Settings</th></tr>
+{% for r in rows %}<tr><td><b>{{ r.category|replace('_',' ') }}</b><div>{{ badge('ok','ON') if r.rule.enabled else badge('info','off') }}</div></td><td class="small">{{ r.what }}</td>
+<td>{% if r.m.n %}{{ '%.0f'|format(r.m.precision*100) }}% of {{ r.m.n }}{% else %}<span class="muted">no decisions yet</span>{% endif %}<div class="small">{{ badge('ok','meets threshold') if r.meets else badge('warn','below threshold') }}</div></td>
+<td><form method="post" action="/admin/autonomy/{{ r.category }}">{{ csrf_field(csrf) }}<div class="row" style="gap:6px">
+<div><label>Min. precision</label><input name="min_precision" value="{{ r.rule.min_precision }}"></div><div><label>Min. confidence</label><input name="min_confidence" value="{{ r.rule.min_confidence }}"></div>
+<div><label>Min. samples</label><input name="min_samples" value="{{ r.rule.min_samples }}"></div><div><label>Hold-out</label><input name="holdout_pct" value="{{ r.rule.holdout_pct }}"></div></div>
+<label><input type="checkbox" name="enabled" value="1" {{ 'checked' if r.rule.enabled }}>Allow automatic action</label><button class="small">Save</button></form></td></tr>{% endfor %}</table></div>
+<div class="card"><h2 style="margin-top:0">Recent automatic actions</h2><table>{% for p in recent %}<tr><td class="small nowrap">{{ p.created_at|fdt }}</td><td><a href="/inbox/{{ p.id }}">{{ p.customer.name if p.customer else '?' }}</a></td><td>{{ badge(p.category, cats[p.category]) }}</td><td>{{ badge('dispute','undone') if p.auto_reverted else badge(p.status) }}</td></tr>{% else %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

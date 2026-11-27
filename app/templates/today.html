@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Today{% endblock %}{% block content %}
+<div class="section-head"><h1>Today · {{ data.today|fdate('%A %d %B %Y') }}</h1>
+{% if user.role in ('admin','owner') %}{{ post_button('/admin/tick', 'Run reminders & checks now', csrf, 'small') }}{% endif %}</div>
+{% if standing in ('suspended','trial_ended') %}<div class="flash err">{{ 'Your trial has ended' if standing == 'trial_ended' else 'A subscription invoice is overdue' }}: automated reminders are paused. <a href="/billing">Go to billing</a>.</div>{% endif %}
+{% if checklist %}<div class="card"><h2 style="margin-top:0">Get set up</h2><ol class="checklist">{% for label, done, url in checklist %}<li class="{{ 'done' if done }}">{% if done %}{{ label }}{% else %}<a href="{{ url }}">{{ label }}</a>{% endif %}</li>{% endfor %}</ol></div>{% endif %}
+{% if not data.total %}<div class="card muted">Nothing needs attention right now.</div>{% endif %}
+<div class="grid g2">
+<div>
+{% for title, key, items, prio in data.sections %}{% if items %}
+<div class="card"><h2 class="sec-title" style="margin-top:0">{{ title }} <span class="count">{{ items|length }}</span>{% if prio == 1 %}{{ badge('p1','Priority 1') }}{% endif %}</h2>
+<div class="tablewrap"><table>
+{% for it in items[:25] %}
+{% if key == 'ready' %}<tr><td><a href="/inquiries/{{ it.id }}">{{ it.customer.name }}</a>{% if it.is_existing_client %} {{ badge('info','existing client') }}{% endif %}</td><td>{{ it.project.name if it.project else '-' }}</td><td class="right"><a class="btn small primary" href="/inquiries/{{ it.id }}">Create sale</a></td></tr>
+{% elif key == 'replies' %}<tr><td><a href="/inbox/{{ it.id }}">{{ it.customer.name if it.customer else '?' }}</a><div class="small muted">“{{ it.message.body[:90] }}”</div></td><td>{{ badge(it.category) }}<div class="small muted">{{ '%.0f'|format(it.confidence*100) }}%</div></td><td class="right"><a class="btn small primary" href="/inbox/{{ it.id }}">Review</a></td></tr>
+{% elif key in ('due_today','missed') %}<tr><td><a href="/customers/{{ it.customer_id }}">{{ it.customer.name }}</a><div class="small muted">{{ it.sale.account_ref if it.sale else 'prospect' }}{% if it.tentative %} · tentative{% endif %}</div></td><td>{{ it.amount|kes }}</td><td>{{ it.due_date|fdate }}</td></tr>
+{% elif key == 'unmatched' %}<tr><td>{{ it.trans_id }}<div class="small muted">ref “{{ it.bill_ref or '-' }}” · {{ it.payer_name or '' }}</div></td><td>{{ it.amount|kes }}</td><td class="right"><a class="btn small" href="/payments/unmatched">Allocate</a></td></tr>
+{% elif key == 'hardship' %}<tr><td><a href="/hardship/{{ it.id }}">{{ it.customer.name }}</a><div class="small muted">“{{ (it.summary or '')[:80] }}”</div></td><td>{{ badge(it.status) }}</td><td class="right"><a class="btn small primary" href="/hardship/{{ it.id }}">Open</a></td></tr>
+{% elif key == 'complaints' %}<tr><td><a href="/complaints/{{ it.id }}">{{ it.customer.name }}</a><div class="small muted">“{{ it.summary[:80] }}”</div></td><td>{{ badge(it.status) }}</td><td class="small">{{ it.assignee.name if it.assignee else 'unassigned' }}</td></tr>
+{% elif key == 'optouts' %}<tr><td><a href="/optout-reviews/{{ it.id }}">{{ it.customer.name }}</a><div class="small muted">“{{ (it.request_text or '')[:80] }}”</div></td><td>{{ it.balance_at_request|kes }}</td><td class="right"><a class="btn small" href="/optout-reviews/{{ it.id }}">Review</a></td></tr>
+{% elif key == 'auto' %}<tr><td><a href="/inbox/{{ it.id }}">{{ it.customer.name if it.customer else '?' }}</a><div class="small muted">“{{ it.message.body[:80] }}”</div></td><td>{{ badge(it.category) }}</td><td class="right"><a class="btn small" href="/inbox/{{ it.id }}">Check</a></td></tr>
+{% elif key == 'overdue' %}<tr><td><a href="/sales/{{ it.sale.id }}">{{ it.sale.customer.name }}</a><div class="small muted">{{ it.sale.account_ref }}{% if it.sale.disputed %} · disputed{% endif %}</div></td><td>{{ it.arrears|kes }}</td><td class="nowrap">{{ it.days_overdue }} days</td></tr>
+{% endif %}{% endfor %}
+</table></div>{% if items|length > 25 %}<p class="small muted">+ {{ items|length - 25 }} more</p>{% endif %}</div>
+{% endif %}{% endfor %}
+</div>
+<div><div class="card"><div class="section-head"><h2 style="margin-top:0">Alerts</h2><a href="/notifications" class="small">All</a></div>
+{% for n in notes %}<div style="padding:8px 0;border-bottom:1px solid var(--line)">{% if n.priority == 1 %}{{ badge('p1','P1') }} {% endif %}{{ n.text }}
+<div class="small muted">{{ n.at|fdt }} · <form class="inline" method="post" action="/notifications/{{ n.id }}/read">{{ csrf_field(csrf) }}<button class="small">Open</button></form></div></div>
+{% else %}<p class="muted">No unread alerts.</p>{% endfor %}</div></div>
+</div>{% endblock %}

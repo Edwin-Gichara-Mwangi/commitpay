@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}{% block content %}
+<h1>Admin</h1>{% include "admin/_nav.html" %}
+<div class="grid g2"><div class="card"><h2 style="margin-top:0">Business &amp; messaging policy</h2><form method="post" action="/admin/settings">{{ csrf_field(csrf) }}
+<div class="row"><div><label>Business name</label><input name="name" value="{{ b.name }}"></div><div><label>M-Pesa Paybill</label><input name="paybill" value="{{ b.paybill or '' }}"></div></div>
+<div class="row"><div><label>Business time zone</label><input name="timezone" value="{{ b.timezone }}"></div><div><label>WhatsApp phone number ID</label><input name="whatsapp_phone_number_id" value="{{ b.whatsapp_phone_number_id or '' }}"></div></div>
+<label>Reminder days relative to each due date</label><input name="reminder_offsets" value="{{ b.reminder_offsets|join(',') }}"><p class="small muted">-3 = three days before, 0 = on the day, 7 = a week after.</p>
+<div class="row"><div><label>Quiet hours start (customer local)</label><input type="number" name="quiet_start" value="{{ b.quiet_start }}"></div><div><label>Quiet hours end</label><input type="number" name="quiet_end" value="{{ b.quiet_end }}"></div></div>
+<div class="row"><div><label>Max automated messages / customer / day</label><input type="number" name="max_messages_per_day" value="{{ b.max_messages_per_day }}"></div><div><label>… per week</label><input type="number" name="max_messages_per_week" value="{{ b.max_messages_per_week }}"></div></div>
+<div class="row"><div><label>Max follow-ups per inquiry (marketing)</label><input type="number" name="max_followups_per_inquiry" value="{{ b.max_followups_per_inquiry }}"></div><div><label>Days between follow-ups</label><input type="number" name="followup_interval_days" value="{{ b.followup_interval_days }}"></div></div>
+<div class="row"><div><label>Commitment grace days</label><input type="number" name="commitment_grace_days" value="{{ b.commitment_grace_days }}"></div><div><label>Retention (days)</label><input type="number" name="retention_days" value="{{ b.retention_days }}"></div></div>
+<div class="row"><div><label>Cost per utility message (KES)</label><input name="cost_utility" value="{{ b.cost_utility }}"></div><div><label>Cost per marketing message (KES)</label><input name="cost_marketing" value="{{ b.cost_marketing }}"></div></div>
+<h3>Phase 2</h3>
+<div class="row"><div><label>Cost per SMS (KES)</label><input name="cost_sms" value="{{ b.cost_sms }}"></div><div><label>Evidence link valid (days)</label><input type="number" name="evidence_link_days" value="{{ b.evidence_link_days }}"></div><div><label>Delete evidence after decision (days)</label><input type="number" name="evidence_retention_days" value="{{ b.evidence_retention_days }}"></div></div>
+<label><input type="checkbox" name="sms_fallback_enabled" value="1" {{ 'checked' if b.sms_fallback_enabled }}>Send by SMS when WhatsApp cannot deliver</label>
+<label><input type="checkbox" name="send_receipts" value="1" {{ 'checked' if b.send_receipts }}>Send a receipt when a payment is posted</label>
+<label><input type="checkbox" name="optout_review_enabled" value="1" {{ 'checked' if b.optout_review_enabled }} {{ 'disabled' if user.role != 'owner' }}>Formal opt-out review workflow (owner only; switch on only after legal review)</label>
+{% if user.role != 'owner' and b.optout_review_enabled %}<input type="hidden" name="optout_review_enabled" value="1">{% endif %}
+<div class="actions"><button class="primary">Save</button></div></form></div>
+<div><div class="card"><h2 style="margin-top:0">Industry</h2><form method="post" action="/admin/settings/industry">{{ csrf_field(csrf) }}
+<label>What you sell on deposits / instalments</label><select name="industry">{% for k, v in industries.items() %}<option value="{{ k }}" {{ 'selected' if b.industry==k }}>{{ v.label }}</option>{% endfor %}</select>
+<p class="small muted">Changes the words used on screen and in customer messages ({{ T.project }} / {{ T.item }}) and the standard payment plans offered.</p>
+<label><input type="checkbox" name="stk_on_commitment_due" value="1" {{ 'checked' if b.stk_on_commitment_due }}>Send an M-Pesa prompt on the day a customer promised to pay (Kenyan numbers only)</label>
+<div class="actions"><button>Save</button></div></form></div>
+<div class="card"><h2 style="margin-top:0">Integrations</h2><table>
+<tr><td>AI engine</td><td>{{ badge('ok', ai_model) if ai_ready else badge('warn','rule engine (set ANTHROPIC_API_KEY)') }}</td></tr>
+<tr><td>WhatsApp Cloud API</td><td>{{ badge('ok','connected') if wa_ready else badge('warn','simulated (set WHATSAPP_TOKEN)') }}</td></tr>
+<tr><td>SMS (Africa's Talking)</td><td>{{ badge('ok','connected') if sms_ready else badge('warn','simulated (set AT_API_KEY)') }}</td></tr>
+<tr><td>M-Pesa Daraja</td><td>{{ badge('ok','credentials set') if daraja_ready else badge('warn','not configured') }}</td></tr></table>
+<h3>M-Pesa C2B callback URLs</h3><p class="small">Validation: <code>{{ base }}/payments-api/c2b/{{ b.callback_token }}/validation</code><br>Confirmation: <code>{{ base }}/payments-api/c2b/{{ b.callback_token }}/confirmation</code></p>
+<p class="small muted">Ask Safaricom to enable External Validation on the Paybill so unknown account numbers are rejected before payment.</p>
+{% if user.role=='owner' %}<div class="actions">{{ post_button('/admin/mpesa/register','Register URLs with Daraja',csrf) }}{{ post_button('/admin/settings/rotate-callback','Rotate callback secret',csrf,'','Change the callback URLs? You must register them again.') }}</div>{% endif %}
+<h3>SMS callbacks (Africa's Talking)</h3><p class="small">Incoming messages: <code>{{ base }}/webhooks/sms/{{ b.callback_token }}</code><br>Delivery reports: <code>{{ base }}/webhooks/sms/{{ b.callback_token }}/delivery</code></p>
+<h3>WhatsApp webhook</h3><p class="small">Callback URL <code>{{ base }}/webhooks/whatsapp</code>, verify token from <code>WHATSAPP_VERIFY_TOKEN</code>.</p></div></div></div>{% endblock %}

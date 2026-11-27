@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Cases{% endblock %}{% block content %}
+<h1>Cases</h1>
+<div class="tabs"><a href="?tab=hardship&show={{ show }}" class="{{ 'on' if tab=='hardship' }}">Hardship</a><a href="?tab=complaints&show={{ show }}" class="{{ 'on' if tab=='complaints' }}">Complaints</a><a href="?tab=optouts&show={{ show }}" class="{{ 'on' if tab=='optouts' }}">Opt-out reviews</a>
+<span style="flex:1"></span><a href="?tab={{ tab }}&show={{ 'all' if show=='open' else 'open' }}">{{ 'Show all' if show=='open' else 'Open only' }}</a></div>
+<div class="card tablewrap"><table>
+{% if tab == 'hardship' %}<tr><th>Opened</th><th>Customer</th><th>Said</th><th>Evidence</th><th>Status</th></tr>
+{% for c in rows %}<tr><td class="small nowrap">{{ c.created_at|fdate }}</td><td><a href="/hardship/{{ c.id }}">{{ c.customer.name }}</a></td><td class="small">{{ (c.summary or '')[:100] }}</td><td>{{ c.evidence|length }}</td><td>{{ badge(c.status) }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+{% elif tab == 'complaints' %}<tr><th>Opened</th><th>Customer</th><th>Complaint</th><th>Assigned</th><th>Status</th></tr>
+{% for c in rows %}<tr><td class="small nowrap">{{ c.created_at|fdate }}</td><td><a href="/complaints/{{ c.id }}">{{ c.customer.name }}</a></td><td class="small">{{ c.summary[:100] }}</td><td>{{ c.assignee.name if c.assignee else '-' }}</td><td>{{ badge(c.status) }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+{% else %}{% if not review_on %}<tr><td class="muted">The formal opt-out review workflow is off. Stop requests simply halt automated messaging. The owner can switch it on in Admin → Settings after legal review.</td></tr>{% endif %}
+<tr><th>Requested</th><th>Customer</th><th>Request</th><th>Balance then</th><th>Decision</th></tr>
+{% for r in rows %}<tr><td class="small nowrap">{{ r.created_at|fdate }}</td><td><a href="/optout-reviews/{{ r.id }}">{{ r.customer.name }}</a></td><td class="small">“{{ (r.request_text or '')[:80] }}”</td><td>{{ r.balance_at_request|kes }}</td><td>{{ badge(r.decision or 'pending') }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+{% endif %}</table></div>{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}{{ c.name }}{% endblock %}{% block content %}
+<div class="section-head"><h1>{{ c.name }} {{ badge('ok','client') if c.is_client else badge('info','prospect') }}
+{% if c.automation_halted %}{{ badge('stop_request','automated messages halted') }}{% endif %}{% if c.reminders_paused %}{{ badge('warn','reminders paused: reply under review') }}{% endif %}{% if c.hardship_hold %}{{ badge('hardship','hardship hold') }}{% endif %}{% if c.messaging_scope == 'essential' %}{{ badge('info','receipts & statements only') }}{% endif %}</h1>
+<div class="actions" style="margin:0"><a class="btn" href="/conversations/{{ c.id }}">WhatsApp</a><a class="btn" href="/inquiries/new?customer_id={{ c.id }}">New inquiry</a></div></div>
+{% for p in props %}<div class="flash warn">Reply awaiting review: “{{ p.message.body[:100] }}” <a href="/inbox/{{ p.id }}">Review</a></div>{% endfor %}
+<div class="grid g2"><div>
+{% for sale in c.sales %}{% set s = summarize(sale) %}<div class="card"><div class="section-head"><h2 style="margin:0"><a href="/sales/{{ sale.id }}">{{ sale.account_ref }}</a> · {{ sale.plot.label }}</h2>{{ badge(s.status, s.status_label) if sale.status != 'cancelled' else badge('cancelled') }}</div>
+<div class="grid g4" style="margin-top:10px"><div class="stat"><div class="l">Price</div><div>{{ s.total_due|kes }}</div></div><div class="stat"><div class="l">Paid</div><div>{{ s.total_paid|kes }}</div></div><div class="stat"><div class="l">Balance</div><div>{{ s.balance|kes }}</div></div><div class="stat"><div class="l">Arrears</div><div>{{ s.arrears|kes }}</div></div></div></div>
+{% endfor %}
+<div class="card"><h2 style="margin-top:0">Commitment history</h2><p class="small muted">Kept {{ history.kept }} · missed {{ history.missed }} · pending {{ history.pending }}. Shown to support staff judgement, not to label the customer.</p>
+<div class="tablewrap"><table><tr><th>Due</th><th>Amount</th><th>Status</th><th>Said</th><th></th></tr>
+{% for cm in history.rows %}<tr><td class="nowrap">{{ cm.due_date|fdate }}</td><td>{{ cm.amount|kes }}</td><td>{{ badge(cm.status) }}</td><td class="small">{{ cm.note or '' }}</td><td>{% if cm.status=='pending' and user.role!='viewer' %}{{ post_button('/commitments/%d/cancel'|format(cm.id),'Cancel',csrf,'small') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}</table></div>
+{% if user.role != 'viewer' %}<h3>Record a commitment (phone / in person)</h3><form method="post" action="/customers/{{ c.id }}/commitments">{{ csrf_field(csrf) }}<div class="row">
+<div><label>Amount</label><input name="amount" required></div><div><label>By date</label><input type="date" name="due_date" required></div>
+<div><label>Account</label><select name="sale_id"><option value="">(prospect)</option>{% for sale in c.sales if sale.status=='active' %}<option value="{{ sale.id }}" selected>{{ sale.account_ref }}</option>{% endfor %}</select></div></div>
+<label>What they said</label><input name="note"><div class="actions"><button>Add</button></div></form>{% endif %}</div>
+{% if user.role != 'viewer' %}<div class="card"><h2 style="margin-top:0">Open a case</h2><div class="grid g2">
+<form method="post" action="/customers/{{ c.id }}/hardship">{{ csrf_field(csrf) }}<label>Hardship reported (phone / in person)</label><input name="summary" required placeholder="what the customer said"><div class="actions"><button>Open hardship case</button></div></form>
+<form method="post" action="/customers/{{ c.id }}/complaints">{{ csrf_field(csrf) }}<label>Complaint</label><input name="summary" required placeholder="what the complaint is about"><div class="actions"><button>Log complaint</button></div></form></div></div>{% endif %}
+<div class="card"><h2 style="margin-top:0">Inquiries</h2><table>{% for i in c.inquiries %}<tr><td><a href="/inquiries/{{ i.id }}">{{ i.created_at|fdate }}</a></td><td>{{ i.project.name if i.project else '-' }}</td><td>{{ badge(i.stage) }}</td><td>{{ i.status }}</td></tr>{% else %}<tr><td class="muted">None.</td></tr>{% endfor %}</table></div>
+</div><div>
+<div class="card"><h2 style="margin-top:0">Details</h2><form method="post" action="/customers/{{ c.id }}">{{ csrf_field(csrf) }}
+<label>Name</label><input name="name" value="{{ c.name }}" required>
+<div class="row"><div><label>Phone</label><input name="phone" value="{{ c.phone or '' }}"></div><div><label>Email</label><input name="email" value="{{ c.email or '' }}"></div></div>
+<div class="row"><div><label>Country</label><input name="country" value="{{ c.country or '' }}"></div><div><label>Time zone</label><input name="timezone" value="{{ c.timezone }}"></div><div><label>Preferred hour</label><input name="preferred_hour" value="{{ c.preferred_hour if c.preferred_hour is not none else '' }}" placeholder="e.g. 18"></div></div>
+<label>Preferred channel</label><select name="preferred_channel"><option value="whatsapp" {{ 'selected' if c.preferred_channel=='whatsapp' }}>WhatsApp (SMS if it fails)</option><option value="sms" {{ 'selected' if c.preferred_channel=='sms' }}>SMS</option></select>
+<label>Notes</label><textarea name="notes">{{ c.notes or '' }}</textarea>{% if user.role != 'viewer' %}<div class="actions"><button>Save</button></div>{% endif %}</form>
+<p class="small muted">Phone, email and ID are stored encrypted.</p></div>
+<div class="card"><h2 style="margin-top:0">Consent</h2><p>{{ badge('ok','consent given') if c.consent_given else badge('warn','no consent') }} {% if c.consent_at %}<span class="small muted">{{ c.consent_at|fdt }} · {{ c.consent_source }}</span>{% endif %}</p>
+{% if c.automation_halted %}<p class="small">Automated messaging halted: {{ c.halted_reason }}. Staff may still contact a buyer with an outstanding balance about the debt through appropriate channels.</p>{% endif %}
+<table>{% for r in consents %}<tr><td class="small nowrap">{{ r.at|fdt }}</td><td>{{ badge(r.action) }}</td><td class="small">{{ r.source }}</td></tr>{% endfor %}</table>
+{% if user.role != 'viewer' %}<form method="post" action="/customers/{{ c.id }}/consent">{{ csrf_field(csrf) }}<div class="row"><div><label>Action</label><select name="action"><option value="given">Consent given</option><option value="withdrawn">Consent withdrawn / stop</option><option value="restored">Customer opted back in</option></select></div>
+<div><label>How / where</label><input name="source" placeholder="signed form, WhatsApp opt-in..."></div></div><p class="small muted">“{{ consent_wording }}”</p><div class="actions"><button>Record</button></div></form>{% endif %}</div>
+<div class="card"><div class="section-head"><h2 style="margin:0">Recent messages</h2><a href="/conversations/{{ c.id }}" class="small">Open conversation</a></div>
+{% for m in msgs[:8] %}<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="small muted">{{ m.at|fdt }} · {{ 'received' if m.direction=='in' else (m.template or 'reply') }}</span> {% if m.direction=='out' %}{{ badge(m.status) }}{% endif %}<div>{{ m.body[:200] }}</div></div>{% else %}<p class="muted">No messages.</p>{% endfor %}</div>
+{% if user.role in ('admin','owner') %}<div class="card"><h2 style="margin-top:0">Data protection</h2><a class="btn small" href="/customers/{{ c.id }}/export">Export all data (access request)</a>
+{% if user.role == 'owner' %}<form method="post" action="/customers/{{ c.id }}/erase" style="margin-top:10px">{{ csrf_field(csrf) }}<label>Erase personal data - type ERASE</label><div class="row"><input name="confirm"><button class="danger">Erase</button></div></form>{% endif %}</div>{% endif %}
+</div></div>{% endblock %}

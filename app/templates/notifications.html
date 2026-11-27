@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Alerts{% endblock %}{% block content %}
+<div class="section-head"><h1>Alerts</h1>{{ post_button('/notifications/read-all', 'Mark all read', csrf, 'small') }}</div>
+<div class="card tablewrap"><table><tr><th>When</th><th>Priority</th><th>Alert</th><th></th></tr>
+{% for n in rows %}<tr style="{{ 'opacity:.6' if n.read }}"><td class="nowrap small">{{ n.at|fdt }}</td><td>{{ badge('p1','P1') if n.priority == 1 else badge('info','P'~n.priority) }}</td><td>{{ n.text }}</td>
+<td><form class="inline" method="post" action="/notifications/{{ n.id }}/read">{{ csrf_field(csrf) }}<button class="small">Open</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No alerts.</td></tr>{% endfor %}</table></div>{% endblock %}

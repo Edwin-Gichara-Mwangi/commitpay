@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Inbox{% endblock %}{% block content %}
+<h1>Shared inbox</h1>
+<div class="card"><h2 style="margin-top:0">Replies awaiting confirmation <span class="count">{{ pending|length }}</span></h2>
+<p class="small muted">The AI proposes; nothing changes until a staff member confirms or corrects. The customer's reminders are paused meanwhile.</p>
+<div class="tablewrap"><table><tr><th>Received</th><th>Customer</th><th>Message</th><th>AI reading</th><th></th></tr>
+{% for p in pending %}<tr><td class="nowrap small">{{ p.created_at|fdt }}</td><td>{{ p.customer.name if p.customer else '?' }}</td><td>“{{ p.message.body[:120] }}”</td>
+<td>{{ badge(p.category, cats[p.category]) }}<div class="small muted">{{ '%.0f'|format(p.confidence*100) }}% · {{ p.engine }}</div></td><td><a class="btn small primary" href="/inbox/{{ p.id }}">Review</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">All replies handled.</td></tr>{% endfor %}</table></div></div>
+{% if auto %}<div class="card"><h2 style="margin-top:0">Applied automatically - spot-check <span class="count">{{ auto|length }}</span></h2>
+<div class="tablewrap"><table>{% for p in auto %}<tr><td class="nowrap small">{{ p.created_at|fdt }}</td><td>{{ p.customer.name if p.customer else '?' }}</td><td>“{{ p.message.body[:100] }}”</td><td>{{ badge(p.category, cats[p.category]) }}</td><td><a class="btn small" href="/inbox/{{ p.id }}">Check</a></td></tr>{% endfor %}</table></div></div>{% endif %}
+<div class="card"><h2 style="margin-top:0">Conversations</h2><table>{% for c, at in threads %}<tr><td><a href="/conversations/{{ c.id }}">{{ c.name }}</a></td><td class="small muted">{{ at|fdt }}</td><td>{% if c.automation_halted %}{{ badge('warn','opted out') }}{% endif %}</td></tr>{% else %}<tr><td class="muted">No conversations yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

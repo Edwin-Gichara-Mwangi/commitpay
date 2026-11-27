@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Inquiries{% endblock %}{% block content %}
+<div class="section-head"><h1>Inquiry section</h1><a class="btn primary" href="/inquiries/new">New inquiry</a></div>
+<div class="tabs"><a href="?tab=prospects" class="{{ 'on' if tab=='prospects' }}">Prospects</a><a href="?tab=existing" class="{{ 'on' if tab=='existing' }}">Existing clients</a><a href="?tab=closed" class="{{ 'on' if tab=='closed' }}">Closed</a></div>
+<div class="card tablewrap"><table><tr><th>Name</th><th>Interest</th><th>Stage</th><th>Follow-ups</th><th>Consent</th><th>Opened</th></tr>
+{% for i in rows %}<tr><td><a href="/inquiries/{{ i.id }}">{{ i.customer.name }}</a>{% if i.stage=='ready_to_pay' %} {{ badge('p1','Priority 1') }}{% endif %}</td>
+<td>{{ i.project.name if i.project else '-' }}{% if i.plot %} · plot {{ i.plot.number }}{% endif %}</td><td>{{ badge(i.stage) }}{% if i.closed_reason %} <span class="small muted">{{ i.closed_reason }}</span>{% endif %}</td>
+<td>{{ i.followup_attempts }}</td><td>{{ badge('ok','yes') if i.customer.consent_given else badge('warn','no') }}</td><td class="small">{{ i.created_at|fdate }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">None.</td></tr>{% endfor %}</table></div>{% endblock %}

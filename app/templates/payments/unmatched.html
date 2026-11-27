@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Unmatched payments{% endblock %}{% block content %}
+<h1>Unmatched payments</h1><p class="muted">Payments whose account number matched no account. Matching uses the account number, not the phone number, because M-Pesa masks the payer's number.</p>
+<datalist id="refs">{% for s in sales %}<option value="{{ s.account_ref }}">{{ s.customer.name }} · {{ s.plot.label }}</option>{% endfor %}</datalist>
+<div class="card tablewrap"><table><tr><th>Received</th><th>Transaction</th><th>Ref entered</th><th class="right">Amount</th><th>Allocate to account</th></tr>
+{% for p in rows %}<tr><td class="nowrap">{{ p.trans_time|fdt }}</td><td>{{ p.trans_id }}<div class="small muted">{{ p.payer_name or '' }} {{ p.msisdn_masked or '' }}</div></td><td>“{{ p.bill_ref or '' }}”</td><td class="right">{{ p.amount|kes }}</td>
+<td>{% if user.role!='viewer' %}<form method="post" action="/payments/{{ p.id }}/allocate" class="row" style="gap:6px">{{ csrf_field(csrf) }}<input name="account_ref" list="refs" required placeholder="account number" style="max-width:200px"><button class="small primary">Allocate</button></form>
+{% if user.role in ('admin','owner') %}<form method="post" action="/payments/{{ p.id }}/refund" class="row" style="gap:6px;margin-top:4px">{{ csrf_field(csrf) }}<input name="note" required placeholder="refund note" style="max-width:200px"><button class="small">Mark refunded</button></form>{% endif %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Queue is empty.</td></tr>{% endfor %}</table></div>{% endblock %}

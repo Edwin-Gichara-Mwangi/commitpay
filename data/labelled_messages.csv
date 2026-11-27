@@ -1,0 +1,81 @@
+text,label,is_client
+"I will send 50,000 on Friday and clear the rest at the end of next month",payment_commitment,1
+Nitalipa 20k kesho asubuhi,payment_commitment,1
+I'll pay the instalment on 30th when salary comes,payment_commitment,1
+Will send 15k by end month,payment_commitment,1
+I'll clear the balance next week,payment_commitment,1
+"Expect 25,000 on Monday",payment_commitment,1
+I will pay after payday,payment_commitment,1
+Ok I'll send it tomorrow,payment_commitment,1
+Going to deposit 100k this weekend,payment_commitment,1
+I'll do 10k on 5th and 10k on 20th,payment_commitment,1
+"Yes I'm ready to pay the deposit, send me the paybill",payment_commitment,0
+"I want to book the plot, how do I pay?",payment_commitment,0
+After the site visit I'll pay the deposit on Saturday,payment_commitment,0
+Nitatuma pesa ijumaa,payment_commitment,1
+I already paid yesterday,already_paid,1
+"I have paid, code QKL3XY12AB",already_paid,1
+Nimelipa jana,already_paid,1
+"I sent 30,000 this morning",already_paid,1
+I've cleared my balance,already_paid,1
+"I paid in full last month, why are you still sending reminders?",already_paid,1
+Just paid 5k,already_paid,1
+"Check your records, I deposited on the 2nd",already_paid,1
+Can you give me until the 15th?,extension_request,1
+"I need more time, I lost my job",hardship,1
+Please extend my plan by 3 months,extension_request,1
+"I can't pay this month, can I pay double next month?",extension_request,1
+"Kindly bear with me, I was in hospital",hardship,1
+Can we postpone this month's instalment?,extension_request,1
+"I'm struggling this month, give me a grace period",extension_request,1
+Can I pay later in January?,extension_request,1
+This amount is wrong,dispute,1
+I never agreed to 36 months,dispute,1
+You overcharged me on the deposit,dispute,1
+The plot you showed me is not what we agreed,dispute,1
+I want a refund,dispute,1
+Your agent lied about the title deed,dispute,1
+There is a mistake in my statement,dispute,1
+I don't owe you anything,dispute,1
+STOP,stop_request,1
+Please stop sending me messages,stop_request,1
+Unsubscribe,stop_request,0
+Don't text me again,stop_request,0
+Remove me from this list,stop_request,0
+Leave me alone,stop_request,1
+No more messages please,stop_request,0
+Wacha kunitumia messages,stop_request,1
+Who is this?,unclear,0
+Hello,unclear,1
+Ok,unclear,1
+Thanks,unclear,1
+Where is the plot exactly?,unclear,0
+Call me,unclear,1
+Is the title deed ready?,unclear,1
+Send me photos of the site,unclear,0
+"Good morning, how are you",unclear,1
+👍,unclear,1
+"I lost my job, please bear with me",hardship,1
+"My father passed away, I'll pay after the funeral",hardship,1
+I was in an accident and I'm admitted,hardship,1
+"Nimefutwa kazi, sina pesa mwezi huu",hardship,1
+"Business has collapsed, I have no income now",hardship,1
+"My wife is sick, hospital bills took everything",hardship,1
+I'll try to send 20k on Friday,tentative_commitment,1
+Hopefully I can pay by end month,tentative_commitment,1
+Maybe next week I'll send something,tentative_commitment,1
+If things go well I will pay on 5th,tentative_commitment,1
+Mungu akipenda nitalipa jumamosi,tentative_commitment,1
+I'll see if I can deposit 10k tomorrow,tentative_commitment,1
+Your staff are very rude,complaint,1
+Nobody answers when I call your office,complaint,1
+Very poor customer care,complaint,1
+I'm disappointed with how slow you are,complaint,0
+Your agent was unprofessional during the site visit,complaint,0
+I've been ignored for two weeks,complaint,1
+I'm no longer interested,withdrawal_of_interest,0
+"Found another plot, thanks",withdrawal_of_interest,0
+I've changed my mind about buying,withdrawal_of_interest,0
+I want to cancel my purchase,withdrawal_of_interest,1
+Not interested anymore,withdrawal_of_interest,0
+"Sitaki tena, asante",withdrawal_of_interest,0

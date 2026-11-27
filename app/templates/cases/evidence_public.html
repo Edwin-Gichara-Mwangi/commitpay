@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Secure document upload</title><link rel="stylesheet" href="/static/app.css"></head><body><main style="max-width:520px">
+{% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
+<div class="card">{% if case %}<h1>{{ business_name }}</h1><p>Hello {{ first_name }}. You can upload documents that support what you told us (for example a letter from your employer or a medical note). This is optional and is only seen by our administrator.</p>
+<form method="post" action="/evidence/{{ token }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Document (PDF, JPG or PNG, up to {{ max_mb }} MB)</label><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+<div class="actions"><button class="primary">Upload securely</button></div></form>
+<p class="small muted">Files are encrypted when stored and deleted after your case is decided. You can upload up to 10 files.</p>
+{% else %}<h1>Link not valid</h1><p>This upload link has expired or has already been used to close the case. Please reply to our message if you still want to send documents.</p>{% endif %}</div></main></body></html>

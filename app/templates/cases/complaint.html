@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Complaint{% endblock %}{% block content %}
+<h1>Complaint · <a href="/customers/{{ comp.customer.id }}">{{ comp.customer.name }}</a> {{ badge(comp.status) }}</h1>
+<div class="grid g2"><div class="card"><p style="font-size:16px">“{{ comp.summary }}”</p><p class="small muted">Opened {{ comp.created_at|fdt }}{% if comp.resolved_at %} · resolved {{ comp.resolved_at|fdt }}{% endif %}</p>
+{% if comp.resolution %}<h3>Resolution</h3><p>{{ comp.resolution }}</p>{% endif %}<a href="/conversations/{{ comp.customer.id }}">Open conversation</a></div>
+{% if user.role != 'viewer' %}<div class="card"><form method="post" action="/complaints/{{ comp.id }}">{{ csrf_field(csrf) }}
+<div class="row"><div><label>Status</label><select name="status">{% for s,l in [('open','Open'),('in_progress','In progress'),('resolved','Resolved')] %}<option value="{{ s }}" {{ 'selected' if comp.status==s }}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>Assigned to</label><select name="assigned_to"><option value="">-</option>{% for u in staff %}<option value="{{ u.id }}" {{ 'selected' if comp.assigned_to==u.id }}>{{ u.name }}</option>{% endfor %}</select></div></div>
+<label>Resolution / notes</label><textarea name="resolution">{{ comp.resolution or '' }}</textarea><div class="actions"><button class="primary">Save</button></div></form></div>{% endif %}</div>{% endblock %}

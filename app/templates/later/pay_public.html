@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pay securely</title><link rel="stylesheet" href="/static/app.css"></head><body><main style="max-width:480px">
+{% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
+<div class="card">{% if link %}<h1>{{ biz.name }}</h1>
+<p>Payment for <b>{{ sale.plot.label }}</b> · account {{ sale.account_ref }}{% if first_name %} ({{ first_name }}){% endif %}</p>
+<table><tr><td class="muted">Balance</td><td>{{ s.balance|kes }}</td></tr>{% if s.arrears %}<tr><td class="muted">Overdue now</td><td>{{ s.arrears|kes }}</td></tr>{% endif %}
+{% if s.next_due and s.balance %}<tr><td class="muted">Next payment</td><td>{{ s.next_due.outstanding|kes }} on {{ s.next_due.installment.due_date|fdate }}</td></tr>{% endif %}</table>
+{% if sale.status == 'active' %}<h2>Pay with M-Pesa</h2><form method="post" action="/pay/{{ token }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>M-Pesa phone number (Safaricom)</label><input name="phone" inputmode="tel" required placeholder="07XX XXX XXX">
+<label>Amount (KES)</label><input name="amount" inputmode="numeric" required value="{{ '%.0f'|format(suggested) }}">
+<p class="small muted">You will get a prompt on that phone; enter your M-Pesa PIN to confirm. Anyone in Kenya can pay on your behalf.</p>
+<div class="actions"><button class="primary">Send M-Pesa prompt</button></div></form>
+{% for r in recent %}<p class="small">{{ r.created_at|fdt }} · KES {{ '{:,.0f}'.format(r.amount) }} · {{ r.status|replace('_',' ') }}</p>{% endfor %}
+{% else %}<p>This account is {{ sale.status }}. No payment is due.</p>{% endif %}
+<h3>Or pay through the Paybill</h3><p>M-Pesa → Lipa na M-Pesa → Paybill <b>{{ biz.paybill or '-' }}</b>, account number <b>{{ sale.account_ref }}</b>.</p>
+{% else %}<h1>Link expired</h1><p>This payment link is no longer valid. Reply to our last message to get a new one, or pay through the Paybill using your account number.</p>{% endif %}</div></main></body></html>

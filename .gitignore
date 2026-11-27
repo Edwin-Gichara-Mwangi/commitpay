@@ -1,0 +1,7 @@
+.env
+data/*.db*
+data/evidence/
+backups/
+__pycache__/
+.pytest_cache/
+*.pyc
